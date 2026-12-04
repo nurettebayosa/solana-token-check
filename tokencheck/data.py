@@ -22,9 +22,14 @@ _cache: dict[str, tuple[float, object]] = {}
 CACHE_SECONDS = 60
 
 
+def _clean_key(v: str | None) -> str:
+    """Env values pasted through some shells carry a byte-order mark or a line break."""
+    return (v or "").replace(chr(0xFEFF), "").strip()
+
+
 def _base_and_headers() -> tuple[str, dict]:
-    pro = (os.getenv("COINGECKO_PRO_API_KEY") or "").strip().lstrip("Feff").strip()
-    demo = (os.getenv("COINGECKO_DEMO_API_KEY") or "").strip().lstrip("Feff").strip()
+    pro = _clean_key(os.getenv("COINGECKO_PRO_API_KEY"))
+    demo = _clean_key(os.getenv("COINGECKO_DEMO_API_KEY"))
     h = {"accept": "application/json", "user-agent": "solana-token-check/1.0"}
     if pro:
         return PRO_BASE, {**h, "x-cg-pro-api-key": pro}
