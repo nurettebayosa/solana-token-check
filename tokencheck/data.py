@@ -23,8 +23,8 @@ CACHE_SECONDS = 60
 
 
 def _base_and_headers() -> tuple[str, dict]:
-    pro = (os.getenv("COINGECKO_PRO_API_KEY") or "").strip()
-    demo = (os.getenv("COINGECKO_DEMO_API_KEY") or "").strip()
+    pro = (os.getenv("COINGECKO_PRO_API_KEY") or "").strip().lstrip("Feff").strip()
+    demo = (os.getenv("COINGECKO_DEMO_API_KEY") or "").strip().lstrip("Feff").strip()
     h = {"accept": "application/json", "user-agent": "solana-token-check/1.0"}
     if pro:
         return PRO_BASE, {**h, "x-cg-pro-api-key": pro}
