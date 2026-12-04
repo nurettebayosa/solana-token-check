@@ -58,7 +58,7 @@ T = {
         "footer": "Data: CoinGecko API · Not financial advice.",
         "start": ("Hi! Paste a *Solana token address* and I'll tell you in plain words whether it looks safe to buy.\n\n"
                   "Example:\n`JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN`\n\n"
-                  "/lang to switch to Bahasa Indonesia."),
+                  "Tap 🇮🇩 under a result to read it in Bahasa Indonesia."),
         "bad_addr": "That doesn't look like a Solana token address. It should be 32–44 letters and numbers.",
         "not_found": "I couldn't find this token on any Solana exchange. Double-check the address, or it isn't tradable.",
         "error": "Something went wrong while fetching data. Please try again in a minute.",
@@ -67,6 +67,7 @@ T = {
         "btn_chart": "📈 Chart",
         "btn_swap": "Swap on Jupiter",
         "btn_details": "🔍 Details",
+        "btn_blink": "🔗 Share as Blink (safe buy)",
     },
     "id": {
         "verdict_red": "🔴 *Risiko tinggi.* Baca poin merah sebelum beli apa pun.",
@@ -103,7 +104,7 @@ T = {
         "footer": "Data: CoinGecko API · Bukan saran keuangan.",
         "start": ("Halo! Tempel *alamat token Solana*, nanti aku jelaskan dengan bahasa sederhana apakah aman dibeli.\n\n"
                   "Contoh:\n`JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN`\n\n"
-                  "/lang untuk ganti ke English."),
+                  "Ketuk 🇬🇧 di bawah hasil untuk membaca dalam English."),
         "bad_addr": "Sepertinya itu bukan alamat token Solana. Panjangnya 32–44 huruf dan angka.",
         "not_found": "Token ini tidak ditemukan di exchange Solana mana pun. Cek lagi alamatnya, atau memang belum bisa diperdagangkan.",
         "error": "Ada gangguan saat mengambil data. Coba lagi semenit lagi ya.",
@@ -112,6 +113,7 @@ T = {
         "btn_chart": "📈 Grafik",
         "btn_swap": "Swap di Jupiter",
         "btn_details": "🔍 Detail",
+        "btn_blink": "🔗 Bagikan sebagai Blink (beli aman)",
     },
 }
 
