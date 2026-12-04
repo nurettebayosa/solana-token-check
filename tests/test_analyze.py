@@ -62,3 +62,47 @@ def test_minutes_wording_for_brand_new_pool():
     r = analyze("addr", {"info": {"name": "N", "symbol": "N"}, "pools": [pool(20_000, 0.25)]})
     assert "15 minutes" in render(r, "en")
     assert "15 menit" in render(r, "id")
+
+
+def chain(mint=None, freeze=None, **ext):
+    return {"is_mint": True, "mint_authority": mint, "freeze_authority": freeze, "extensions": ext}
+
+
+def test_onchain_authority_overrides_indexer():
+    data = {"info": {"name": "A", "symbol": "A", "mint_authority": "no", "freeze_authority": "no"},
+            "pools": [pool(500_000, 24 * 90)], "chain": chain(mint="Creator111")}
+    r = analyze("addr", data)
+    assert "mint_on" in keys(r) and r.verdict == RED
+
+
+def test_token2022_traps_are_flagged():
+    data = {"info": {"name": "T", "symbol": "T"}, "pools": [pool(500_000, 24 * 90)],
+            "chain": chain(permanentDelegate={"delegate": "Evil111"},
+                           transferFeeConfig={"newerTransferFee": {"transferFeeBasisPoints": 1000},
+                                              "transferFeeConfigAuthority": "Evil111"},
+                           transferHook={"programId": "Hook111"})}
+    r = analyze("addr", data)
+    assert {"perm_delegate", "transfer_fee", "transfer_hook"} <= keys(r)
+    assert r.verdict == RED
+    assert "10% fee" in render(r, "en")
+
+
+def test_listed_stablecoin_delegate_is_only_a_warning():
+    data = {"info": {"name": "USD", "symbol": "USD", "coingecko_coin_id": "usd"},
+            "pools": [pool(5_000_000, 24 * 300)],
+            "chain": chain(permanentDelegate={"delegate": "Issuer"},
+                           transferFeeConfig={"newerTransferFee": {"transferFeeBasisPoints": 0},
+                                              "transferFeeConfigAuthority": "Issuer"})}
+    r = analyze("addr", data)
+    lv = {f.key: f.level for f in r.findings}
+    assert lv["perm_delegate"] == YELLOW and lv["fee_switch"] == YELLOW
+
+
+def test_issuer_stablecoin_is_explained_not_red():
+    data = {"info": {"name": "USDC", "symbol": "USDC", "coingecko_coin_id": "usd-coin",
+                     "holders": {"distribution_percentage": {"top_10": "90"}}},
+            "pools": [pool(50_000_000, 24 * 900) | {"token_price_usd": "1.0001"}],
+            "chain": chain(mint="Issuer", freeze="Issuer")}
+    r = analyze("EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", data)
+    assert "stable_issuer" in keys(r) and "mint_on" not in keys(r)
+    assert r.verdict == YELLOW

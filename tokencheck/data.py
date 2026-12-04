@@ -11,6 +11,8 @@ import time
 
 import httpx
 
+from .onchain import fetch_mint
+
 NETWORK = "solana"
 PUBLIC_BASE = "https://api.geckoterminal.com/api/v2"
 PRO_BASE = "https://pro-api.coingecko.com/api/v3/onchain"
@@ -58,10 +60,11 @@ async def _get(client: httpx.AsyncClient, path: str, params: dict | None = None)
 async def fetch_token(address: str) -> dict:
     """Return {'info': attrs, 'pools': [attrs...]} for a Solana token mint."""
     async with httpx.AsyncClient() as client:
-        info, pools = await asyncio.gather(
+        info, pools, chain = await asyncio.gather(
             _get(client, f"/networks/{NETWORK}/tokens/{address}/info"),
             _get(client, f"/networks/{NETWORK}/tokens/{address}/pools", {"page": 1}),
+            fetch_mint(address),
         )
     pool_list = [p["attributes"] | {"dex": p.get("relationships", {}).get("dex", {}).get("data", {}).get("id")}
                  for p in pools.get("data", [])]
-    return {"info": info["data"]["attributes"], "pools": pool_list}
+    return {"info": info["data"]["attributes"], "pools": pool_list, "chain": chain}

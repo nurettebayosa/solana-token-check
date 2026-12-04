@@ -8,7 +8,16 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
+from .onchain import transfer_fee_bps
+
 RED, YELLOW, GREEN = "red", "yellow", "green"
+
+# Issuer-backed stablecoins keep mint/freeze powers on purpose (compliance).
+KNOWN_STABLES = {
+    "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",  # USDC
+    "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",  # USDT
+    "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",  # PYUSD
+}
 
 
 @dataclass
@@ -49,17 +58,48 @@ def analyze(address: str, data: dict) -> Report:
     info, pools = data["info"], data["pools"]
     out: list[Finding] = []
 
-    # 1. Can the team print or freeze tokens?
-    if info.get("mint_authority") == "yes":
+    # 1. Can the team print or freeze tokens? Prefer the onchain mint account.
+    chain = data.get("chain") or {}
+    if chain.get("is_mint"):
+        mint_on = chain.get("mint_authority") is not None
+        freeze_on = chain.get("freeze_authority") is not None
+    else:
+        mint_on = {"yes": True, "no": False}.get(info.get("mint_authority"))
+        freeze_on = {"yes": True, "no": False}.get(info.get("freeze_authority"))
+    pools_liq = sum(_f(p.get("reserve_in_usd")) for p in pools)
+    main_price = max(pools, key=lambda p: _f(p.get("reserve_in_usd")), default={}).get("token_price_usd")
+    stable = address in KNOWN_STABLES or (
+        bool(info.get("coingecko_coin_id")) and 0.98 <= _f(main_price) <= 1.02 and pools_liq >= 1_000_000)
+    if stable and (mint_on or freeze_on):
+        out.append(Finding(YELLOW, "stable_issuer"))
+        mint_on = freeze_on = None  # explained by the line above
+    if mint_on is True:
         out.append(Finding(RED, "mint_on"))
-    elif info.get("mint_authority") == "no":
+    elif mint_on is False:
         out.append(Finding(GREEN, "mint_off"))
-    if info.get("freeze_authority") == "yes":
+    if freeze_on is True:
         out.append(Finding(RED, "freeze_on"))
-    elif info.get("freeze_authority") == "no":
+    elif freeze_on is False:
         out.append(Finding(GREEN, "freeze_off"))
     if info.get("is_honeypot") == "yes":
         out.append(Finding(RED, "honeypot"))
+
+    # 1b. Token-2022 extensions most checkers miss.
+    ext = chain.get("extensions") or {}
+    listed = bool(info.get("coingecko_coin_id"))
+    if "permanentDelegate" in ext and (ext["permanentDelegate"] or {}).get("delegate"):
+        out.append(Finding(YELLOW if listed else RED, "perm_delegate"))
+    bps = transfer_fee_bps(ext)
+    if bps > 0:
+        out.append(Finding(RED if bps >= 500 else YELLOW, "transfer_fee", {"pct": bps / 100}))
+    elif (ext.get("transferFeeConfig") or {}).get("transferFeeConfigAuthority"):
+        out.append(Finding(YELLOW, "fee_switch"))
+    if (ext.get("transferHook") or {}).get("programId"):
+        out.append(Finding(YELLOW, "transfer_hook"))
+    if "nonTransferable" in ext:
+        out.append(Finding(RED, "non_transferable"))
+    if (ext.get("defaultAccountState") or {}).get("accountState") == "frozen":
+        out.append(Finding(RED, "default_frozen"))
 
     # 2. Liquidity: can you actually sell?
     liq = sum(_f(p.get("reserve_in_usd")) for p in pools)
@@ -87,7 +127,7 @@ def analyze(address: str, data: dict) -> Report:
     top10 = _f(dist.get("top_10"), None) if dist.get("top_10") is not None else None
     if top10 is not None:
         if top10 >= 80:
-            out.append(Finding(RED, "top10_high", {"pct": top10}))
+            out.append(Finding(YELLOW if stable else RED, "top10_high", {"pct": top10}))
         elif top10 >= 50:
             out.append(Finding(YELLOW, "top10_mid", {"pct": top10}))
         else:
