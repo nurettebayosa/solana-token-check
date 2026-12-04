@@ -47,7 +47,7 @@ def keyboard(address: str, lang: str) -> dict:
     ]]
     base = public_base()
     if base:
-        blink = f"https://dial.to/?action=solana-action:{base}/api/actions/check/{address}"
+        blink = f"{base}/blink/{address}" + ("?lang=id" if lang == "id" else "")
         rows.append([{"text": t(lang, "btn_blink"), "url": blink}])
     rows.append([{"text": "🇬🇧 English" if other == "en" else "🇮🇩 Indonesia",
                   "callback_data": f"l:{other}:{address}"}])

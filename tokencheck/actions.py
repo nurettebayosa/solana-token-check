@@ -29,7 +29,8 @@ ACTION_HEADERS = {
 
 
 def actions_json() -> dict:
-    return {"rules": [{"pathPattern": "/check/**", "apiPath": "/api/actions/check/**"}]}
+    return {"rules": [{"pathPattern": "/blink/*", "apiPath": "/api/actions/check/*"},
+                      {"pathPattern": "/check/*", "apiPath": "/api/actions/check/*"}]}
 
 
 async def action_card(mint: str, base: str, lang: str = "en") -> dict:

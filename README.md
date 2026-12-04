@@ -2,7 +2,7 @@
 
 Paste a Solana token address into [@aureliaahoneytoken_bot](https://t.me/aureliaahoneytoken_bot) and get a plain-language risk verdict in a few seconds: 🟢 no major red flags, 🟡 be careful, 🔴 high risk. Each verdict comes with the reasons behind it, in English or Bahasa Indonesia.
 
-Every result also has a shareable **Solana Blink** link. The Blink shows the same verdict as a card in any Blink-aware wallet or site, with buy buttons that are **switched off when the token is high risk**.
+Every result also has a shareable **Solana Blink** (a Solana Action). It shows the same verdict as a card, with buy buttons that are **switched off when the token is high risk**. Any Blink-aware client can render it from `/actions.json`. The bot also hosts its own Blink page at `/blink/{mint}`, so the link keeps working when third-party Blink viewers are offline: open it in a wallet browser (Phantom, Solflare, Backpack) and the buy is signed by your own wallet.
 
 Built for the CoinGecko × Superteam "Long Tail" hackathon (Consumer Apps track).
 
@@ -41,7 +41,7 @@ Stablecoins such as USDC and PYUSD keep mint and freeze rights by design. The bo
 
 ```
 Telegram ──webhook──▶ FastAPI on Vercel ──▶ tokencheck/
-Wallets / dial.to ──▶ /api/actions/check/{mint}     ├─ data.py      CoinGecko onchain API (cached, retries on 429)
+Wallets / Blink    ──▶ /api/actions/check/{mint}     ├─ data.py      CoinGecko onchain API (cached, retries on 429)
                                                      ├─ onchain.py   getAccountInfo (jsonParsed) for the mint
                                                      ├─ analyze.py   findings + verdict, pure function, unit tested
                                                      ├─ i18n.py      EN / ID text
@@ -59,7 +59,7 @@ Wallets / dial.to ──▶ /api/actions/check/{mint}     ├─ data.py      Co
 pip install -r requirements.txt
 cp .env.example .env          # fill TELEGRAM_BOT_TOKEN; CoinGecko key optional
 python bot.py                 # long polling, good for local testing
-uvicorn app:app --port 8000   # web API: /actions.json, /api/actions/check/{mint}, /telegram/webhook
+uvicorn app:app --port 8000   # web: /actions.json, /api/actions/check/{mint}, /blink/{mint}, /telegram/webhook
 python -m pytest -q
 ```
 

@@ -11,9 +11,10 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from fastapi import FastAPI, Request  # noqa: E402
-from fastapi.responses import JSONResponse, RedirectResponse  # noqa: E402
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse  # noqa: E402
 
 from tokencheck.actions import ACTION_HEADERS, action_card, actions_json, buy_transaction  # noqa: E402
+from tokencheck.blink_page import render_blink_page  # noqa: E402
 from tokencheck.data import TokenNotFound  # noqa: E402
 from tokencheck.telegram import handle_update  # noqa: E402
 
@@ -59,6 +60,16 @@ async def blink_get(mint: str, request: Request, lang: str = "en"):
         return aj(await action_card(mint, base_url(request), "id" if lang == "id" else "en"))
     except TokenNotFound:
         return aj({"message": "Token not found on any Solana exchange."}, 404)
+
+
+@app.get("/blink/{mint}", response_class=HTMLResponse)
+async def blink_page(mint: str, request: Request, lang: str = "en"):
+    base = base_url(request)
+    try:
+        card = await action_card(mint, base, "id" if lang == "id" else "en")
+    except TokenNotFound:
+        return HTMLResponse("<p>Token not found on any Solana exchange.</p>", status_code=404)
+    return HTMLResponse(render_blink_page(card, f"{base}/api/actions/check/{mint}"))
 
 
 @app.post("/api/actions/check/{mint}")

@@ -40,3 +40,12 @@ def test_safe_token_blink_offers_buys(monkeypatch):
     assert card["disabled"] is False
     hrefs = [a["href"] for a in card["links"]["actions"]]
     assert "https://x/api/actions/check/Mint111?amount=0.05" in hrefs
+
+
+def test_blink_page_locks_red_and_escapes(monkeypatch):
+    from tokencheck.blink_page import render_blink_page
+    async def fake(_):
+        d = data("yes"); d["info"]["name"] = "<script>x</script>"; return d
+    monkeypatch.setattr(actions, "fetch_token", fake)
+    page = render_blink_page(run(actions.action_card("Mint111", "https://x")), "https://x/api/actions/check/Mint111")
+    assert "<button disabled>" in page and "<script>x</script>" not in page
