@@ -43,10 +43,10 @@ async def _get(client: httpx.AsyncClient, path: str, params: dict | None = None)
     hit = _cache.get(key)
     if hit and time.time() - hit[0] < CACHE_SECONDS:
         return hit[1]
-    for attempt in range(5):
+    for attempt in range(4):
         r = await client.get(base + path, params=params, headers=headers, timeout=20)
-        if r.status_code == 429:
-            await asyncio.sleep(3 + attempt * 5)
+        if r.status_code == 429 and attempt < 3:
+            await asyncio.sleep(2 + attempt * 2)  # 2s, 4s, 6s: stay well inside a webhook timeout
             continue
         if r.status_code == 404:
             raise TokenNotFound(path)

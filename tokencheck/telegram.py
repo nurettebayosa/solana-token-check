@@ -12,6 +12,8 @@ from .data import TokenNotFound, fetch_token
 from .i18n import render, t
 
 log = logging.getLogger("tokencheck.telegram")
+# httpx logs full request URLs at INFO, and Telegram URLs contain the bot token.
+logging.getLogger("httpx").setLevel(logging.WARNING)
 ADDR = re.compile(r"[1-9A-HJ-NP-Za-km-z]{32,44}")
 
 
