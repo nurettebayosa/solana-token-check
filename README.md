@@ -6,6 +6,8 @@ Every result also has a shareable **Solana Blink** (a Solana Action). It shows t
 
 Built for the CoinGecko × Superteam "Long Tail" hackathon (Consumer Apps track).
 
+**Demo video (2 min):** [token_check_demo.mp4](https://github.com/nurettebayosa/solana-token-check/releases/download/v1.0/token_check_demo.mp4) · **Try it:** [@aureliaahoneytoken_bot](https://t.me/aureliaahoneytoken_bot) · **Blink:** `https://aurelia-token-check.vercel.app/blink/<token address>`
+
 ## Why
 
 Most people who lose money on new Solana tokens never read the mint account. The questions that matter can be answered from public data:
