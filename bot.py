@@ -1,6 +1,7 @@
 """Telegram bot: paste a Solana token address, get a plain-language safety check."""
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 import re
@@ -15,6 +16,7 @@ from tokencheck.i18n import render, t
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("tokencheck")
+logging.getLogger("httpx").setLevel(logging.WARNING)  # keep the bot token out of logs
 
 ADDR = re.compile(r"[1-9A-HJ-NP-Za-km-z]{32,44}")
 
@@ -82,6 +84,7 @@ def main() -> None:
     app.add_handler(CommandHandler("lang", lang))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, check))
     log.info("bot running")
+    asyncio.set_event_loop(asyncio.new_event_loop())  # Python 3.14 has no default loop
     app.run_polling()
 
 
